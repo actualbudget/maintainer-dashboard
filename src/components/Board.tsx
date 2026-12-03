@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ClassifiedPR, ColumnId } from "../types";
+import type { ClassifiedPR, ColumnId, SortMode } from "../types";
 import Column from "./Column";
 import FilterBar from "./FilterBar";
 import MyQueue from "./MyQueue";
@@ -11,11 +11,11 @@ interface BoardProps {
   allLabels: string[];
   assignees: string[];
   currentUser: string;
-  sortByScore: boolean;
-  onSortToggle: () => void;
+  sortMode: SortMode;
+  onSortChange: (mode: SortMode) => void;
 }
 
-export default function Board({ columns, authors, allLabels, assignees, currentUser, sortByScore, onSortToggle }: BoardProps) {
+export default function Board({ columns, authors, allLabels, assignees, currentUser, sortMode, onSortChange }: BoardProps) {
   const [selectedAuthor, setSelectedAuthor] = useSearchParam("author");
   const [selectedLabel, setSelectedLabel] = useSearchParam("label");
   const [selectedAssignee, setSelectedAssignee] = useSearchParam("assignee");
@@ -76,14 +76,14 @@ export default function Board({ columns, authors, allLabels, assignees, currentU
           onLabelChange={setSelectedLabel}
           onAssigneeChange={setSelectedAssignee}
           onSearchChange={setSearchQuery}
-          sortByScore={sortByScore}
-          onSortToggle={onSortToggle}
+          sortMode={sortMode}
+          onSortChange={onSortChange}
           view={view}
           onViewChange={setView}
         />
       </div>
       {view === "queue" ? (
-        <MyQueue prs={allFilteredPrs} currentUser={effectiveUser} sortByScore={sortByScore} />
+        <MyQueue prs={allFilteredPrs} currentUser={effectiveUser} sortMode={sortMode} />
       ) : (
         <div className="flex-1 flex gap-0 overflow-x-auto px-4 pb-4 md:flex-row flex-col items-stretch">
           {filtered.map((col, i) => (
