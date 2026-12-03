@@ -17,8 +17,8 @@ export default function App() {
     error,
     lastUpdated,
     refresh,
-    sortByScore,
-    setSortByScore,
+    sortMode,
+    setSortMode,
   } = usePullRequests(token);
 
   if (authLoading) {
@@ -47,7 +47,7 @@ export default function App() {
         {prLoading && columns.every((c) => c.prs.length === 0) ? (
           <Spinner />
         ) : (
-          <Board columns={columns} authors={authors} allLabels={allLabels} assignees={assignees} currentUser={user.login} sortByScore={sortByScore} onSortToggle={() => setSortByScore(!sortByScore)} />
+          <Board columns={columns} authors={authors} allLabels={allLabels} assignees={assignees} currentUser={user.login} sortMode={sortMode} onSortChange={setSortMode} />
         )}
       </div>
     </TokenContext.Provider>

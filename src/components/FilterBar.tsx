@@ -1,3 +1,6 @@
+import type { SortMode } from "../types";
+import { SORT_OPTIONS } from "../lib/sort";
+
 const CONTROL_BASE =
   "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus:ring-1 focus:ring-accent/40";
 const CONTROL_DEFAULT =
@@ -18,8 +21,8 @@ interface FilterBarProps {
   onLabelChange: (label: string) => void;
   onAssigneeChange: (assignee: string) => void;
   onSearchChange: (query: string) => void;
-  sortByScore: boolean;
-  onSortToggle: () => void;
+  sortMode: SortMode;
+  onSortChange: (mode: SortMode) => void;
   view: string;
   onViewChange: (view: string) => void;
 }
@@ -37,8 +40,8 @@ export default function FilterBar({
   onLabelChange,
   onAssigneeChange,
   onSearchChange,
-  sortByScore,
-  onSortToggle,
+  sortMode,
+  onSortChange,
   view,
   onViewChange,
 }: FilterBarProps) {
@@ -127,12 +130,17 @@ export default function FilterBar({
         <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-text-tertiary">
           Sort
         </span>
-        <button
-          onClick={onSortToggle}
-          className={sortByScore ? CONTROL_ACTIVE : CONTROL_DEFAULT}
+        <select
+          value={sortMode}
+          onChange={(e) => onSortChange(e.target.value as SortMode)}
+          className={sortMode !== "updated" ? CONTROL_ACTIVE : CONTROL_DEFAULT}
         >
-          {sortByScore ? "Merge likelihood" : "Updated"}
-        </button>
+          {SORT_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   );
