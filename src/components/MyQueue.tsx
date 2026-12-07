@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import type { ClassifiedPR, ReviewerState } from "../types";
+import type { ClassifiedPR, ReviewerState, SortMode } from "../types";
+import { comparePRs } from "../lib/sort";
 import PRCard from "./PRCard";
 
 type QueueTier = "needs-re-review" | "awaiting-review" | "approved";
@@ -35,7 +36,7 @@ const TIERS: TierConfig[] = [
 interface MyQueueProps {
   prs: ClassifiedPR[];
   currentUser: string;
-  sortByScore: boolean;
+  sortMode: SortMode;
 }
 
 function getUserReviewState(pr: ClassifiedPR, currentUser: string): ReviewerState | null {
@@ -55,18 +56,13 @@ function getUserReviewState(pr: ClassifiedPR, currentUser: string): ReviewerStat
   return reviewer.state;
 }
 
-export default function MyQueue({ prs, currentUser, sortByScore }: MyQueueProps) {
+export default function MyQueue({ prs, currentUser, sortMode }: MyQueueProps) {
   const grouped = useMemo(() => {
     const myPrs = prs.filter((pr) =>
       pr.reviewers.some((r) => r.login === currentUser),
     );
 
-    const sorter = (a: ClassifiedPR, b: ClassifiedPR) => {
-      if (sortByScore) {
-        return (b.mergeScore ?? 0) - (a.mergeScore ?? 0);
-      }
-      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-    };
+    const sorter = comparePRs(sortMode);
 
     return TIERS.map((tier) => {
       const items = myPrs
@@ -77,7 +73,7 @@ export default function MyQueue({ prs, currentUser, sortByScore }: MyQueueProps)
         .sort(sorter);
       return { ...tier, items };
     });
-  }, [prs, currentUser, sortByScore]);
+  }, [prs, currentUser, sortMode]);
 
   const totalCount = grouped.reduce((sum, t) => sum + t.items.length, 0);
 

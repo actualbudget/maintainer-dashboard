@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useSearchParamBool } from "./useSearchParams";
-import type { ClassifiedPR, ColumnId } from "../types";
+import { useSearchParam } from "./useSearchParams";
+import type { ClassifiedPR, ColumnId, SortMode } from "../types";
 import {
   createOctokit,
   fetchOpenPRs,
@@ -28,6 +28,7 @@ import {
   setCachedAuthorCreatedDates,
 } from "../lib/mergeCache";
 import { calculateMergeScore } from "../lib/mergeScore";
+import { comparePRs, parseSortMode } from "../lib/sort";
 
 const COLUMN_ORDER: ColumnId[] = ["wip", "ready", "ai-approved", "in-review", "approved"];
 
@@ -36,7 +37,12 @@ export function usePullRequests(token: string | null) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [sortByScore, setSortByScore] = useSearchParamBool("sort");
+  const [rawSort, setRawSort] = useSearchParam("sort");
+  const sortMode = parseSortMode(rawSort);
+  const setSortMode = useCallback(
+    (mode: SortMode) => setRawSort(mode === "updated" ? "" : mode),
+    [setRawSort],
+  );
   const intervalRef = useRef<ReturnType<typeof setInterval>>();
   const refreshingRef = useRef(false);
 
@@ -139,13 +145,9 @@ export function usePullRequests(token: string | null) {
       id,
       prs: prs
         .filter((pr) => pr.column === id)
-        .sort((a, b) =>
-          sortByScore
-            ? (b.mergeScore ?? 0) - (a.mergeScore ?? 0)
-            : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        ),
+        .sort(comparePRs(sortMode)),
     })),
-    [prs, sortByScore],
+    [prs, sortMode],
   );
 
   const authors = useMemo(() => [...new Set(prs.map((pr) => pr.author.login))].sort(), [prs]);
@@ -158,5 +160,5 @@ export function usePullRequests(token: string | null) {
     [prs],
   );
 
-  return { columns, authors, allLabels, assignees, loading, error, lastUpdated, refresh, sortByScore, setSortByScore };
+  return { columns, authors, allLabels, assignees, loading, error, lastUpdated, refresh, sortMode, setSortMode };
 }

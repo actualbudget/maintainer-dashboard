@@ -18,6 +18,8 @@ export interface Reviewer {
   lastReviewedAt?: string;
 }
 
+export type SortMode = "updated" | "score" | "created";
+
 export interface ClassifiedPR {
   number: number;
   title: string;
